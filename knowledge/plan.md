@@ -43,6 +43,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 將 GitHub Pages workflow 成功發布列入已驗證狀態（2026-11-20 workflow_dispatch 成功）。
 - [x] 改善股票代號辨識，避免把一般英文單字當成代號，並保留多輪對話中的使用者標的。
 - [x] 為代號辨識加入 Node.js 自動測試，並在 Worker 部署前執行。
+- [x] 限制 API 請求大小、單則訊息長度與 AI 輸出長度，並為上游呼叫加上逾時。
 
 ### 待完成
 

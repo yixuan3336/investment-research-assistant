@@ -7,7 +7,7 @@
 - `outputs/site/`：GitHub Pages 靜態網站。
 - `worker/`：Cloudflare Worker API，抓取行情並呼叫 OpenAI Responses API 與 web search。
 - `worker/symbols.mjs`：台股公司名稱與代號辨識，支援對話中的標的延續。
-- `worker/symbols.test.mjs`：代號辨識自動測試；Worker 部署前會自動執行。
+- `worker/*.test.mjs`：代號辨識與請求限制測試；Worker 部署前會自動執行。
 - `.github/workflows/pages.yml`：推送 `main` 後用 GitHub Actions 發布 Pages。
 - `.github/workflows/worker.yml`：推送 Worker 變更後部署 Cloudflare Worker；首次部署需先設定 secrets，再從 Actions 手動執行。
 - `knowledge/plan.md`：產品願景與路線圖。
@@ -16,7 +16,7 @@
 
 ## 本機驗證
 
-在 `worker/` 目錄執行 `npm test`，即可執行不需額外套件的代號辨識測試。Worker 部署 workflow 也會先執行相同測試，全部通過後才部署。
+在 `worker/` 目錄執行 `npm test`，即可執行不需額外套件的辨識與請求限制測試。Worker 部署 workflow 也會先執行相同測試，全部通過後才部署。
 
 ## 發布 Pages
 
