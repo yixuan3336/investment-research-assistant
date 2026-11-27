@@ -1,6 +1,7 @@
 import { detectSymbolsFromMessages } from "./symbols.mjs";
 import { parseChatRequest } from "./request.mjs";
 import { allowRequest } from "./rate-limit.mjs";
+import { buildCitationSegments, extractAnswer } from "./citations.mjs";
 
 const cors = origin => ({"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"});
 const json = (body,status,origin) => new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
@@ -44,7 +45,8 @@ export default {async fetch(request,env){
     const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},signal:AbortSignal.timeout(30000),body:JSON.stringify({model:env.OPENAI_MODEL||"gpt-6.2-astra",max_output_tokens:1200,tools:[{type:"web_search",search_context_size:"medium",user_location:{type:"approximate",country:"TW",timezone:"Asia/Taipei"}}],instructions,input:messages})});
     const result=await response.json();
     if(!response.ok)return json({error:result.error?.message||"AI 分析服務暫時失敗。"},502,origin);
-    const answer=(result.output||[]).filter(item=>item.type==="message").flatMap(item=>item.content||[]).filter(part=>part.type==="output_text").map(part=>part.text).join("\n");
-    return json({answer,quotes},200,origin);
+    const {answer,citations}=extractAnswer(result);
+    const segments=buildCitationSegments(answer,citations);
+    return json({answer,citations,segments,quotes},200,origin);
   }catch(error){return json({error:"處理請求時發生錯誤。"},500,origin);}
 }};

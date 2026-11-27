@@ -45,6 +45,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 為代號辨識加入 Node.js 自動測試，並在 Worker 部署前執行。
 - [x] 限制 API 請求大小、單則訊息長度與 AI 輸出長度，並為上游呼叫加上逾時。
 - [x] 接入 Cloudflare Rate Limiting binding，每個 IP 每分鐘最多 8 次（近似、分地點計數）。
+- [x] 保留 OpenAI web search 的來源註記，將引用片段轉成安全的可點擊連結。
 
 ### 待完成
 
@@ -54,7 +55,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [ ] 手動啟動 Worker workflow 完成首次 API 部署，並將 Worker 網址設定到網站。
 - [ ] 驗證端到端聊天、行情、新聞引用及錯誤訊息。
 - [ ] 加強股票名稱辨識、上市／上櫃代號與多輪追問處理。
-- [ ] 評估行情與新聞來源的穩定性、授權、延遲和成本。
+- [ ] 確認 Yahoo Finance chart endpoint 的公開展示授權，或改用有明確展示權的行情供應商；完成新聞來源與成本檢視。
 - [x] 評估並接入 Worker 頻率限制與單次請求成本界線；嚴格的跨地點配額仍待後續需求確認。
 - [ ] 視需求加入持倉分析、隱私設定與資料保存選項。
 

@@ -26,3 +26,10 @@
 - **做法：** 對未登入 MVP 用 Cloudflare `ANALYSIS_RATE_LIMITER` binding，以 Cloudflare 提供的 client IP 為 key，設定每 60 秒 8 次；拒絕時回 429 和 `Retry-After`。binding 故障時採 fail-closed，回 503，避免未受限地繼續呼叫付費上游。
 - **驗證：** 單元測試確認每次呼叫傳入 client key、拒絕結果不放行、binding 缺少或失敗時拒絕處理；部署 workflow 會執行測試。
 - **適用範圍：** 適合無帳號 MVP 的基本濫用抑制。若要精確的全域配額或依帳號計費，應採同一 Durable Object 的持久化原子計數；若要區分共享網路中的個別使用者，則需加入登入或 Turnstile 身分訊號。
+
+## Responses API 的網頁引用顯示
+
+- **觀察：** Responses API 的 `output_text` 除文字外，還會附 `url_citation` 註記和字元範圍。只取 `part.text` 再用 `textContent` 顯示，會丟掉可直接連到原文的來源標註。
+- **做法：** Worker 回傳文字、來源 URL／標題及引用範圍，將文字切成一般文字與來源片段；前端只用 DOM text node 和 `<a>` 建構，不插入模型產生的 HTML，並限制連結為 HTTPS、加上 `noopener noreferrer`。
+- **驗證：** Node.js 測試涵蓋多個文字區塊的位移、中文引用範圍、安全連結、無效 URL 和重疊範圍。
+- **適用範圍：** 適用於 Responses API 輸出 web search 註記的網頁前端。若 API 改動註記 schema，更新抽取函式與測試；實際來源內容和引用品質仍需在有 API credentials 後做端到端驗證。
