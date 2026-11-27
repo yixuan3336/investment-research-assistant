@@ -33,3 +33,16 @@
 - **做法：** Worker 回傳文字、來源 URL／標題及引用範圍，將文字切成一般文字與來源片段；前端只用 DOM text node 和 `<a>` 建構，不插入模型產生的 HTML，並限制連結為 HTTPS、加上 `noopener noreferrer`。
 - **驗證：** Node.js 測試涵蓋多個文字區塊的位移、中文引用範圍、安全連結、無效 URL 和重疊範圍。
 - **適用範圍：** 適用於 Responses API 輸出 web search 註記的網頁前端。若 API 改動註記 schema，更新抽取函式與測試；實際來源內容和引用品質仍需在有 API credentials 後做端到端驗證。
+
+## Worker 的上游整合測試
+
+- **觀察：** 純函式測試能驗證輸入處理與引用格式，但無法發現 Worker 路由、CORS、限流和外部 API 呼叫順序整合錯誤。正式上游 credentials 尚未設定時，也不能做真實 API 請求。
+- **做法：** 以 Node.js 內建 `node:test` 匯入 Worker handler，注入假 Rate Limiting binding，並暫時 mock `fetch` 回傳 Yahoo chart 與 Responses API payload；確認正常回覆包含行情與 citation segments，限流及不允許的來源在上游前被擋下。
+- **驗證：** 測試不需要 Cloudflare 或 OpenAI secrets，且保證還原原本的 `globalThis.fetch`，避免測試互相污染。
+- **適用範圍：** 適合快速驗證 Worker 控制流程與 API schema 假資料；不能取代首次 Cloudflare 部署、實際 Responses API 輸出 schema 或 Yahoo 資料品質的線上驗證。
+
+## GitHub Pages artifact 查找異常
+
+- **觀察：** 2026-11-27 的 Pages run 已成功上傳 `github-pages` artifact，但緊接的 `deploy-pages@v4` 回報同一 run 找不到 artifact；workflow artifact API 隨後能列出該 artifact。這與 deploy-pages 專案回報的間歇性 artifact 查找問題相符，初步判斷是 GitHub Actions 暫時狀態，尚非 workflow 路徑錯誤的證據。
+- **做法：** 先檢查 job steps 確認 upload-pages-artifact 成功，再查該 run 的 artifacts API。不要只因 deploy step 找不到 artifact 就改 output path；有權限時重新跑完整 workflow，避免在同一 run 重複上傳同名 artifact。
+- **適用範圍：** 適用於 Pages workflow 出現「No artifacts named github-pages」且同 run 曾成功上傳 artifact 的情形。新 run 成功後再確認恢復，必要時參考 [actions/deploy-pages 已知問題](https://github.com/actions/deploy-pages/issues/451)。
