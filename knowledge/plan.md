@@ -24,9 +24,9 @@
 
 ## 目前狀態
 
-**MVP 已建立並開始發布。Pages 曾成功發布，但最新 Pages run 在 GitHub artifact 查找步驟失敗；Cloudflare 分析 API 尚待帳戶 secrets 與首次部署。**
+**MVP 已建立並開始發布。GitHub Pages 最新 workflow 已成功；Cloudflare 分析 API 尚待帳戶 secrets 與首次部署。**
 
-Repository：[yixuan3336/investment-research-assistant](https://github.com/yixuan3336/investment-research-assistant)（公開）。靜態聊天網站在 outputs/site/，行情與 AI API 在 worker/；Actions workflows 位於 .github/workflows/。Pages 2026-11-20 曾成功發布；2026-11-27 最新 run 的 artifact 上傳成功，但 `deploy-pages` 隨後回報找不到同一 run 的 artifact；GitHub API 現在可列出該 artifact，較像 Actions 短暫查找問題，待新 run 再驗證。Worker 程式與部署流程已備妥，首次部署待帳戶 secrets。
+Repository：[yixuan3336/investment-research-assistant](https://github.com/yixuan3336/investment-research-assistant)（公開）。靜態聊天網站在 outputs/site/，行情與 AI API 在 worker/；Actions workflows 位於 .github/workflows/。Pages 2026-11-27 的 `6f471d2` workflow 已成功發布，先前 artifact 查找失敗在新 run 恢復。Worker 程式與部署流程已備妥，首次部署待帳戶 secrets。
 
 網站用 GitHub Pages 發布；Worker 需部署在 Cloudflare，避免公開 OpenAI 金鑰。行情透過 Yahoo Finance chart endpoint，近期時事透過 OpenAI Responses API web search。AI 使用量可能收費。
 
@@ -47,6 +47,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 接入 Cloudflare Rate Limiting binding，每個 IP 每分鐘最多 8 次（近似、分地點計數）。
 - [x] 保留 OpenAI web search 的來源註記，將引用片段轉成安全的可點擊連結。
 - [x] 加入 Worker 整合測試，驗證行情、限流、來源和來源限制流程。
+- [x] 將 API 的投資期間與風險偏好限制為介面提供的固定選項。
 - [x] 說明聊天訊息與本機偏好的資料流，並提供清除本頁對話的控制。
 
 ### 待完成
@@ -56,7 +57,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [ ] 設定 Cloudflare 帳戶、部署 token、Account ID 及 OpenAI API key 等 repository secrets。
 - [ ] 手動啟動 Worker workflow 完成首次 API 部署，並將 Worker 網址設定到網站。
 - [ ] 驗證端到端聊天、行情、新聞引用及錯誤訊息。
-- [ ] 加強股票名稱辨識、上市／上櫃代號與多輪追問處理。
+- [x] 加強股票名稱辨識、上市／上櫃代號與多輪追問處理。
 - [ ] 確認 Yahoo Finance chart endpoint 的公開展示授權，或改用有明確展示權的行情供應商；完成新聞來源與成本檢視。
 - [x] 評估並接入 Worker 頻率限制與單次請求成本界線；嚴格的跨地點配額仍待後續需求確認。
 - [ ] 視需求加入持倉分析及使用者主動保存對話的選項。

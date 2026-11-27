@@ -16,8 +16,8 @@
 ## 公開 API 的請求與費用界線
 
 - **觀察：** 公開聊天端點會接收任意 JSON；只檢查 `Content-Length` 不足以限制實際串流大小，單則訊息也可能過長。外部行情或 AI 服務若無逾時，會拖長 Worker 請求。
-- **做法：** 在解析 JSON 前以串流讀取並限制總位元組數，同時限制訊息長度、保留最近八則有效訊息、設定 AI 輸出 token 上限，並對行情和 AI 請求設逾時。遇到無效或超限輸入，回傳可理解的 4xx 錯誤。
-- **驗證：** Node.js 內建測試涵蓋超大 `Content-Length`、超大實際內容、過長單則訊息、無效 JSON，以及訊息數量截斷；同一組測試由 Worker 部署 workflow 執行。
+- **做法：** 在解析 JSON 前以串流讀取並限制總位元組數，同時限制訊息長度、保留最近八則有效訊息、將投資期間與風險偏好限制為介面提供的固定值、設定 AI 輸出 token 上限，並對行情和 AI 請求設逾時。遇到無效或超限輸入，回傳可理解的 4xx 錯誤。
+- **驗證：** Node.js 內建測試涵蓋超大 `Content-Length`、超大實際內容、過長單則訊息、無效 JSON、訊息數量截斷，以及不接受任意偏好文字；同一組測試由 Worker 部署 workflow 執行。
 - **適用範圍：** 適合目前低流量 MVP 的基本防護，能限制單次請求成本與等待時間；無法替代 Cloudflare Durable Objects、Turnstile 或其他持久化濫用防護，也不能保證 API 費用上限。
 
 ## Worker 的每用戶頻率限制
@@ -43,7 +43,7 @@
 
 ## GitHub Pages artifact 查找異常
 
-- **觀察：** 2026-11-27 的 Pages run 已成功上傳 `github-pages` artifact，但緊接的 `deploy-pages@v4` 回報同一 run 找不到 artifact；workflow artifact API 隨後能列出該 artifact。這與 deploy-pages 專案回報的間歇性 artifact 查找問題相符，初步判斷是 GitHub Actions 暫時狀態，尚非 workflow 路徑錯誤的證據。
+- **觀察：** 2026-11-27 的 Pages run 已成功上傳 `github-pages` artifact，但緊接的 `deploy-pages@v4` 回報同一 run 找不到 artifact；workflow artifact API 隨後能列出該 artifact。新的 `6f471d2` run 成功發布，證實是暫時查找問題，workflow 路徑無須修改。這與 deploy-pages 專案回報的間歇性 artifact 查找問題相符。
 - **做法：** 先檢查 job steps 確認 upload-pages-artifact 成功，再查該 run 的 artifacts API。不要只因 deploy step 找不到 artifact 就改 output path；有權限時重新跑完整 workflow，避免在同一 run 重複上傳同名 artifact。
 - **適用範圍：** 適用於 Pages workflow 出現「No artifacts named github-pages」且同 run 曾成功上傳 artifact 的情形。新 run 成功後再確認恢復，必要時參考 [actions/deploy-pages 已知問題](https://github.com/actions/deploy-pages/issues/451)。
 

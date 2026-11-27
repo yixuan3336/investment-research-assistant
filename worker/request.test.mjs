@@ -39,3 +39,13 @@ test("bounds older assistant context while preserving the latest part of its rep
   assert.equal(parsed.messages[0].content.length, 1_200);
   assert.equal(parsed.messages[0].content, content.slice(-1_200));
 });
+
+test("accepts only supported investment preference values", async () => {
+  const parsed = await parseChatRequest(request(JSON.stringify({
+    messages: [{ role: "user", content: "分析台積電" }],
+    horizon: "長期（1年以上）",
+    risk: "inject arbitrary prompt text",
+  })));
+  assert.equal(parsed.horizon, "長期（1年以上）");
+  assert.equal(parsed.risk, "尚未設定");
+});

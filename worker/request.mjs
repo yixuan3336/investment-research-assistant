@@ -1,6 +1,8 @@
 export const MAX_REQUEST_BYTES = 32 * 1024;
 export const MAX_MESSAGES = 8;
 export const MAX_MESSAGE_CHARS = 1_200;
+const horizons = new Set(["尚未設定", "短線（數日到數週）", "波段（數週到數月）", "長期（1年以上）"]);
+const riskLevels = new Set(["尚未設定", "保守", "中等", "積極"]);
 
 export async function parseChatRequest(request) {
   const contentLength = Number(request.headers.get("Content-Length"));
@@ -54,5 +56,10 @@ export async function parseChatRequest(request) {
   if (messages.some(message => message.role === "user" && message.content.length > MAX_MESSAGE_CHARS)) {
     throw Object.assign(new Error(`單則訊息請控制在 ${MAX_MESSAGE_CHARS} 字以內。`), { status: 413 });
   }
-  return { ...body, messages };
+  return {
+    ...body,
+    messages,
+    horizon: horizons.has(body.horizon) ? body.horizon : "尚未設定",
+    risk: riskLevels.has(body.risk) ? body.risk : "尚未設定",
+  };
 }
