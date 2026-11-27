@@ -24,9 +24,9 @@
 
 ## 目前狀態
 
-**MVP 已建立並開始上傳到 GitHub；Pages 與分析 API 尚未完成發布。**
+**MVP 已建立並開始發布。GitHub Pages workflow 已成功執行；Cloudflare 分析 API 尚待帳戶 secrets 與首次部署。**
 
-Repository：[yixuan3336/investment-research-assistant](https://github.com/yixuan3336/investment-research-assistant)（公開）。靜態聊天網站在 outputs/site/，行情與 AI API 在 worker/；Actions workflows 位於 .github/workflows/。網站、Worker 程式與兩個 workflows 已提交；Pages workflow 執行與 Pages 設定待確認。
+Repository：[yixuan3336/investment-research-assistant](https://github.com/yixuan3336/investment-research-assistant)（公開）。靜態聊天網站在 outputs/site/，行情與 AI API 在 worker/；Actions workflows 位於 .github/workflows/。Pages 已有成功發布紀錄；Worker 程式與部署流程已備妥，首次部署待帳戶 secrets。
 
 網站用 GitHub Pages 發布；Worker 需部署在 Cloudflare，避免公開 OpenAI 金鑰。行情透過 Yahoo Finance chart endpoint，近期時事透過 OpenAI Responses API web search。AI 使用量可能收費。
 
@@ -40,11 +40,14 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 建立 GitHub Pages 與 Cloudflare Worker Actions workflows。
 - [x] 建立公開 GitHub repository，提交 README、.gitignore、網站、Worker 和部署流程。
 - [x] 在 Worker 端保管 OpenAI 金鑰，加入來源檢查及基本頻率限制。
+- [x] 將 GitHub Pages workflow 成功發布列入已驗證狀態（2026-11-20 workflow_dispatch 成功）。
+- [x] 改善股票代號辨識，避免把一般英文單字當成代號，並保留多輪對話中的使用者標的。
+- [x] 為代號辨識加入 Node.js 自動測試，並在 Worker 部署前執行。
 
 ### 待完成
 
-- [ ] 在 repository Settings → Pages 將 Source 設為 GitHub Actions。
-- [ ] 確認 GitHub Actions 成功發布 Pages 網站。
+- [x] 在 repository Settings → Pages 將 Source 設為 GitHub Actions（成功的 Pages workflow_dispatch 證實設定已生效）。
+- [x] 確認 GitHub Actions 成功發布 Pages 網站。
 - [ ] 設定 Cloudflare 帳戶、部署 token、Account ID 及 OpenAI API key 等 repository secrets。
 - [ ] 手動啟動 Worker workflow 完成首次 API 部署，並將 Worker 網址設定到網站。
 - [ ] 驗證端到端聊天、行情、新聞引用及錯誤訊息。
