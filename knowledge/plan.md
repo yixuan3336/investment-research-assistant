@@ -44,6 +44,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 改善股票代號辨識，避免把一般英文單字當成代號，並保留多輪對話中的使用者標的。
 - [x] 為代號辨識加入 Node.js 自動測試，並在 Worker 部署前執行。
 - [x] 限制 API 請求大小、單則訊息長度與 AI 輸出長度，並為上游呼叫加上逾時。
+- [x] 接入 Cloudflare Rate Limiting binding，每個 IP 每分鐘最多 8 次（近似、分地點計數）。
 
 ### 待完成
 
@@ -54,12 +55,12 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [ ] 驗證端到端聊天、行情、新聞引用及錯誤訊息。
 - [ ] 加強股票名稱辨識、上市／上櫃代號與多輪追問處理。
 - [ ] 評估行情與新聞來源的穩定性、授權、延遲和成本。
-- [ ] 評估更可靠的 API 頻率限制及成本控制。
+- [x] 評估並接入 Worker 頻率限制與單次請求成本界線；嚴格的跨地點配額仍待後續需求確認。
 - [ ] 視需求加入持倉分析、隱私設定與資料保存選項。
 
 ## 已知限制
 
 - 行情來源可能延遲、缺漏或限流；新聞搜尋結果不保證完整。
 - AI 摘要與解讀可能出錯，應核對引用來源。
-- Worker 目前的記憶體頻率限制不具持久性，仍需監控 API 費用。
+- Cloudflare Rate Limiting binding 是分地點近似計數，IP 可能由多人共用，不能當成嚴格的費用上限；仍需監控 API 費用。
 - 工具僅供研究參考，不構成投資建議，也不保證績效。

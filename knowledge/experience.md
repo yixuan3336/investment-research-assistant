@@ -19,3 +19,10 @@
 - **做法：** 在解析 JSON 前以串流讀取並限制總位元組數，同時限制訊息長度、保留最近八則有效訊息、設定 AI 輸出 token 上限，並對行情和 AI 請求設逾時。遇到無效或超限輸入，回傳可理解的 4xx 錯誤。
 - **驗證：** Node.js 內建測試涵蓋超大 `Content-Length`、超大實際內容、過長單則訊息、無效 JSON，以及訊息數量截斷；同一組測試由 Worker 部署 workflow 執行。
 - **適用範圍：** 適合目前低流量 MVP 的基本防護，能限制單次請求成本與等待時間；無法替代 Cloudflare Durable Objects、Turnstile 或其他持久化濫用防護，也不能保證 API 費用上限。
+
+## Worker 的每用戶頻率限制
+
+- **觀察：** Worker isolate 內的記憶體計數會在 isolate 重啟或流量分散後失效。Cloudflare Rate Limiting binding 可將設定接到平台層，但其計數仍是每地點近似值，且共享 IP 可能造成多位使用者共用同一額度。
+- **做法：** 對未登入 MVP 用 Cloudflare `ANALYSIS_RATE_LIMITER` binding，以 Cloudflare 提供的 client IP 為 key，設定每 60 秒 8 次；拒絕時回 429 和 `Retry-After`。binding 故障時採 fail-closed，回 503，避免未受限地繼續呼叫付費上游。
+- **驗證：** 單元測試確認每次呼叫傳入 client key、拒絕結果不放行、binding 缺少或失敗時拒絕處理；部署 workflow 會執行測試。
+- **適用範圍：** 適合無帳號 MVP 的基本濫用抑制。若要精確的全域配額或依帳號計費，應採同一 Durable Object 的持久化原子計數；若要區分共享網路中的個別使用者，則需加入登入或 Turnstile 身分訊號。

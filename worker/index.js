@@ -1,7 +1,7 @@
 import { detectSymbolsFromMessages } from "./symbols.mjs";
 import { parseChatRequest } from "./request.mjs";
+import { allowRequest } from "./rate-limit.mjs";
 
-const recent = new Map();
 const cors = origin => ({"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"});
 const json = (body,status,origin) => new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function market(symbol){
@@ -27,9 +27,10 @@ export default {async fetch(request,env){
   if(new URL(request.url).pathname!=="/api/chat")return new Response("Not found",{status:404});
   if(origin!==env.ALLOWED_ORIGIN)return json({error:"Origin not allowed"},403,origin);
   if(request.method!=="POST")return json({error:"Method not allowed"},405,origin);
-  const ip=request.headers.get("CF-Connecting-IP")||"unknown",now=Date.now(),times=(recent.get(ip)||[]).filter(t=>now-t<60000);
-  if(times.length>=8)return json({error:"請稍候一分鐘再試。"},429,origin);
-  times.push(now);recent.set(ip,times);
+    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+    let allowed;
+    try{allowed=await allowRequest(env,ip);}catch{return json({error:"目前無法檢查請求頻率，請稍後重試。"},503,origin);}
+    if(!allowed)return new Response(JSON.stringify({error:"請稍候一分鐘再試。"}),{status:429,headers:{...cors(origin),"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Retry-After":"60"}});
   try{
     if(!env.OPENAI_API_KEY)return json({error:"Worker 尚未設定 OpenAI API 金鑰。"},503,origin);
     let body;

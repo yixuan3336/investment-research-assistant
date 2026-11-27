@@ -46,5 +46,5 @@ Cloudflare API token 與 OpenAI API key 都只放在 repository secrets / Worker
 
 - 價格資料透過 Yahoo Finance chart endpoint 取得，可能延遲或缺漏。
 - AI 使用 OpenAI Responses API 的 web search 搜尋近期資訊；回覆應提供來源連結，搜尋會增加 API 使用成本。
-- Worker 有簡單的每 IP 頻率限制，但仍應監控 API 使用量。
+- Worker 使用 Cloudflare Rate Limiting binding 對每個 IP 設每分鐘 8 次限制；這是分地點的近似計數，不是嚴格的費用上限。若要承受共享網路、跨地點濫用或精確費用控管，仍需額外的身分驗證或持久化配額。
 - 僅供研究輔助，不構成投資建議；不保證績效、不連接券商、不會下單。

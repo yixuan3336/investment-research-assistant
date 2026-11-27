@@ -6,3 +6,11 @@ compatibility_date = "2026-11-20"
 # Set this to the exact Pages origin, e.g. https://ACCOUNT.github.io
 ALLOWED_ORIGIN = "https://yixuan3336.github.io"
 OPENAI_MODEL = "gpt-6.2-astra"
+
+[[ratelimits]]
+name = "ANALYSIS_RATE_LIMITER"
+namespace_id = "1464948454"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
