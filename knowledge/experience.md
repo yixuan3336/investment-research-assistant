@@ -46,3 +46,10 @@
 - **觀察：** 2026-11-27 的 Pages run 已成功上傳 `github-pages` artifact，但緊接的 `deploy-pages@v4` 回報同一 run 找不到 artifact；workflow artifact API 隨後能列出該 artifact。這與 deploy-pages 專案回報的間歇性 artifact 查找問題相符，初步判斷是 GitHub Actions 暫時狀態，尚非 workflow 路徑錯誤的證據。
 - **做法：** 先檢查 job steps 確認 upload-pages-artifact 成功，再查該 run 的 artifacts API。不要只因 deploy step 找不到 artifact 就改 output path；有權限時重新跑完整 workflow，避免在同一 run 重複上傳同名 artifact。
 - **適用範圍：** 適用於 Pages workflow 出現「No artifacts named github-pages」且同 run 曾成功上傳 artifact 的情形。新 run 成功後再確認恢復，必要時參考 [actions/deploy-pages 已知問題](https://github.com/actions/deploy-pages/issues/451)。
+
+## 聊天隱私揭露與清除控制
+
+- **觀察：** 顯示「對話只保存在此瀏覽器工作階段」不夠精確：對話雖未寫入瀏覽器儲存空間，最近八則訊息仍會送到 Worker 和 OpenAI；偏好設定則會寫入 `localStorage`。
+- **做法：** 在輸入區直接說明訊息傳輸與本機保存範圍，提供一鍵清除聊天畫面和記憶體歷史；保留獨立的 API 網址與偏好設定。請求進行中時暫停清除按鈕，避免回覆稍後又出現在剛清空的畫面。
+- **驗證：** 以瀏覽器腳本語法檢查確認互動程式有效；Worker 測試確認只把最新八則對話送往上游。實際 UI 仍可在 Pages 成功發布後確認。
+- **適用範圍：** 適合不保留聊天記錄的 MVP；清除按鈕只影響目前頁面，不會刪除 `localStorage` 偏好，也無法撤回已送到上游服務的訊息。

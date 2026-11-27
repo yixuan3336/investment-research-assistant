@@ -47,6 +47,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [x] 接入 Cloudflare Rate Limiting binding，每個 IP 每分鐘最多 8 次（近似、分地點計數）。
 - [x] 保留 OpenAI web search 的來源註記，將引用片段轉成安全的可點擊連結。
 - [x] 加入 Worker 整合測試，驗證行情、限流、來源和來源限制流程。
+- [x] 說明聊天訊息與本機偏好的資料流，並提供清除本頁對話的控制。
 
 ### 待完成
 
@@ -58,7 +59,7 @@ Repository：[yixuan3336/investment-research-assistant](https://github.com/yixua
 - [ ] 加強股票名稱辨識、上市／上櫃代號與多輪追問處理。
 - [ ] 確認 Yahoo Finance chart endpoint 的公開展示授權，或改用有明確展示權的行情供應商；完成新聞來源與成本檢視。
 - [x] 評估並接入 Worker 頻率限制與單次請求成本界線；嚴格的跨地點配額仍待後續需求確認。
-- [ ] 視需求加入持倉分析、隱私設定與資料保存選項。
+- [ ] 視需求加入持倉分析及使用者主動保存對話的選項。
 
 ## 已知限制
 

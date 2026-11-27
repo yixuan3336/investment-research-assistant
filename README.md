@@ -18,6 +18,8 @@
 
 在 `worker/` 目錄執行 `npm test`，即可執行不需額外套件的辨識、請求限制和模擬上游整合測試。Worker 部署 workflow 也會先執行相同測試，全部通過後才部署。
 
+網站不把聊天記錄存入瀏覽器儲存空間；最近八則對話會送到已設定的 Worker 與 OpenAI API。API 網址、投資期間和風險偏好使用瀏覽器 `localStorage` 保存。頁面提供「清除對話」控制，但不會刪除這些偏好設定。
+
 ## 發布 Pages
 
 1. 在 repository Settings → Pages 將 Build and deployment 的 Source 設為 **GitHub Actions**。
